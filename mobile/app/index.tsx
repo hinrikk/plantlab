@@ -1,4 +1,3 @@
-import PixelPanel from 'components/PixelPanel';
 import PixelSprite from 'components/PixelSprite';
 import { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
@@ -7,6 +6,7 @@ import { useAuth } from 'context/AuthContext';
 import { router } from 'expo-router';
 import PixelInput from 'components/PixelInput';
 import PixelButton from 'components/PixelButton';
+import { API_URL } from '../constants/Api';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('test@mail.com');
@@ -15,7 +15,7 @@ export default function LoginScreen() {
 
   async function handleLogin() {
     try {
-      const response = await fetch('http://localhost:3000/auth/login', {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

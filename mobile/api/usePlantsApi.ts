@@ -1,12 +1,11 @@
 import { useAuth } from '../context/AuthContext';
-
-const API_URL = 'http://192.168.178.32:3000';
+import { API_URL } from '../constants/Api';
 
 export function usePlantsApi() {
   const { token } = useAuth();
 
   async function getPlants() {
-    const response = await fetch('http://192.168.178.32:3000/plants', {
+    const response = await fetch(`${API_URL}/plants`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -21,7 +20,7 @@ export function usePlantsApi() {
   }
 
   async function addDeviceToPlant(plantId: number, deviceId: number) {
-    const response = await fetch(`http://192.168.178.32:3000/plants/${plantId}/device`, {
+    const response = await fetch(`${API_URL}/plants/${plantId}/device`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -41,7 +40,7 @@ export function usePlantsApi() {
   }
 
   async function createPlant(name: string) {
-    const response = await fetch('http://192.168.178.32:3000/plants', {
+    const response = await fetch(`${API_URL}/plants`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

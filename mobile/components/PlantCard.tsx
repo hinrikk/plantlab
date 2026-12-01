@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { router } from 'expo-router';
 import PixelButton from './PixelButton';
 import PixelInput from './PixelInput';
 import PixelPanel from './PixelPanel';
 import PixelSprite from './PixelSprite';
 import { UnitDisplay } from './UnitDisplay';
 import { usePlantsApi } from 'api/usePlantsApi';
-import PixelIconButton from './PixelIconButton';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 
 type Plant = {

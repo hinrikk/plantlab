@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Pressable, Text, View } from 'react-native';
 import { z } from 'zod';
@@ -9,6 +9,10 @@ import PixelInput from './PixelInput';
 import { zodResolver } from '@hookform/resolvers/zod';
 import PixelSprite from './PixelSprite';
 import PixelIconButton from './PixelIconButton';
+import {
+  PLANT_SPRITES,
+  PLANT_SPRITE_NAMES,
+} from '../constants/PlantSprites';
 
 type Plant = {
   id: number;
@@ -26,6 +30,7 @@ const editPlantSchema = z.object({
 });
 
 type EditPlantForm = z.infer<typeof editPlantSchema>;
+
 
 export default function EditPlantModal({ plant, onClose, onSave }: Props) {
   const {
@@ -49,6 +54,17 @@ export default function EditPlantModal({ plant, onClose, onSave }: Props) {
     await onSave(plant.id, values.name.trim());
   }
 
+  const [spriteIndex, setSpriteIndex] = useState(0);
+
+  function changeSprite(direction: number) {
+    setSpriteIndex((current) =>
+      (current + direction + PLANT_SPRITE_NAMES.length) %
+      PLANT_SPRITE_NAMES.length
+    );
+  }
+
+  const selectedSprite = PLANT_SPRITE_NAMES[spriteIndex];
+
   return (
     <PixelModal visible={plant !== null} onClose={onClose}>
       <Text className="font-pixelTitle text-3xl">Edit Plant</Text>
@@ -61,16 +77,22 @@ export default function EditPlantModal({ plant, onClose, onSave }: Props) {
             <View className="flex-row items-center justify-center">
               <PixelIconButton
                 source={require('../assets/pixel/Triangle-Right.png')}
-                onPress={() => console.log('Left')}
+                onPress={() => changeSprite(-1)}
                 rotation={180}
                 scale={4}
               />
-              <View className="items-center justify-end pr-4">
-                <PixelSprite source={require('../assets/pixel/plants/Cactus.png')} scale={2} idle />
+
+              <View className="items-center justify-end px-4">
+                <PixelSprite
+                  source={PLANT_SPRITES[selectedSprite]}
+                  scale={2}
+                  idle
+                />
               </View>
+
               <PixelIconButton
                 source={require('../assets/pixel/Triangle-Right.png')}
-                onPress={() => console.log('Right')}
+                onPress={() => changeSprite(1)}
                 rotation={0}
                 scale={4}
               />

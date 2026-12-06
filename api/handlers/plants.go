@@ -13,7 +13,8 @@ import (
 )
 
 type CreatePlantRequest struct {
-	Name string `json:"name"`
+	Name   string `json:"name"`
+	Sprite string `json:"sprite"`
 }
 type AddDeviceRequest struct {
 	DeviceID int64 `json:"device_id"`
@@ -29,12 +30,14 @@ type ReadingResponse struct {
 type PlantResponse struct {
 	ID            int64            `json:"id"`
 	Name          string           `json:"name"`
+	Sprite        string           `json:"sprite"`
 	DeviceID      *int64           `json:"device_id"`
 	LatestReading *ReadingResponse `json:"latest_reading"`
 }
 
 type UpdatePlantRequest struct {
-	Name string `json:"name"`
+	Name   string `json:"name"`
+	Sprite string `json:"sprite"`
 }
 
 func CreatePlant(db *gorm.DB) http.HandlerFunc {
@@ -58,9 +61,15 @@ func CreatePlant(db *gorm.DB) http.HandlerFunc {
 			return
 		}
 
+		sprite := req.Sprite
+		if sprite == "" {
+			sprite = "cactus"
+		}
+
 		plant := models.Plant{
 			UserID: userID,
 			Name:   req.Name,
+			Sprite: sprite,
 		}
 
 		if err := db.WithContext(r.Context()).Create(&plant).Error; err != nil {
@@ -167,6 +176,7 @@ func GetPlants(db *gorm.DB) http.HandlerFunc {
 			plantResponse := PlantResponse{
 				ID:       plant.ID,
 				Name:     plant.Name,
+				Sprite:   plant.Sprite,
 				DeviceID: plant.DeviceID,
 			}
 
@@ -256,10 +266,18 @@ func UpdatePlant(db *gorm.DB) http.HandlerFunc {
 		}
 
 		// Update only plants belonging to the authenticated user
+		updates := map[string]interface{}{
+			"name": req.Name,
+		}
+
+		if req.Sprite != "" {
+			updates["sprite"] = req.Sprite
+		}
+
 		result := db.WithContext(r.Context()).
 			Model(&models.Plant{}).
 			Where("id = ? AND user_id = ?", plantID, userID).
-			Update("name", req.Name)
+			Updates(updates)
 
 		if result.Error != nil {
 			http.Error(w, "Failed to update plant", http.StatusInternalServerError)

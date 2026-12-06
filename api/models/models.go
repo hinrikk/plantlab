@@ -13,6 +13,7 @@ type Plant struct {
 	UserID   int64  `json:"user_id" gorm:"not null;index"`
 	Name     string `json:"name" gorm:"not null"`
 	DeviceID *int64 `json:"device_id" gorm:"index"`
+	Sprite   string `json:"sprite" gorm:"not null;default:cactus"`
 }
 
 type Device struct {

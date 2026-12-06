@@ -1,5 +1,6 @@
 import { useAuth } from '../context/AuthContext';
 import { API_URL } from '../constants/Api';
+import { PlantSprite } from 'constants/PlantSprites';
 
 export function usePlantsApi() {
   const { token } = useAuth();
@@ -39,16 +40,14 @@ export function usePlantsApi() {
     return response.json();
   }
 
-  async function createPlant(name: string) {
+  async function createPlant(name: string, sprite: PlantSprite = 'cactus') {
     const response = await fetch(`${API_URL}/plants`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({
-        name,
-      }),
+      body: JSON.stringify({ name, sprite }),
     });
 
     if (!response.ok) {
@@ -73,18 +72,23 @@ export function usePlantsApi() {
     }
   }
 
-  async function updatePlant(id: number, name: string) {
+  async function updatePlant(
+    id: number,
+    name: string,
+    sprite: PlantSprite
+  ) {
     const response = await fetch(`${API_URL}/plants/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, sprite }),
     });
 
     if (!response.ok) {
-      throw new Error('Failed to update plant');
+      const message = await response.text();
+      throw new Error(`Failed to update plant: ${response.status} ${message}`);
     }
   }
 

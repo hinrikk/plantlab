@@ -7,18 +7,8 @@ import PixelSprite from './PixelSprite';
 import { UnitDisplay } from './UnitDisplay';
 import { usePlantsApi } from 'api/usePlantsApi';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-
-type Plant = {
-  id: number;
-  name: string;
-  device_id: number | null;
-  latest_reading: {
-    light_lux: number;
-    temperature: number;
-    humidity: number;
-    created_at: string;
-  } | null;
-};
+import type { Plant } from '../types/plant';
+import { PLANT_SPRITES } from '../constants/PlantSprites';
 
 type Props = {
   plant: Plant;
@@ -64,7 +54,11 @@ export default function PlantCard({ plant, onDeviceAdded, onDelete, onEdit }: Pr
         <View className="bg-white">
           <View className="gap flex-row">
             <View className="flex-[3] items-center justify-end pr-4">
-              <PixelSprite source={require('../assets/pixel/plants/Cactus.png')} scale={2} idle />
+              <PixelSprite
+                source={PLANT_SPRITES[plant.sprite] ?? PLANT_SPRITES.cactus}
+                scale={2}
+                idle
+              />
             </View>
 
             {plant.device_id !== null ? (
@@ -119,11 +113,6 @@ export default function PlantCard({ plant, onDeviceAdded, onDelete, onEdit }: Pr
 
           <View className="mt-4 flex-row items-center justify-between">
             <Text className="font-pixelTitle text-5xl">{plant.name}</Text>
-            {/* <PixelIconButton
-              source={require('../assets/pixel/Arrow-Right.png')}
-              onPress={() => console.log('details')}
-              scale={2}
-            /> */}
           </View>
         </View>
       </Swipeable>

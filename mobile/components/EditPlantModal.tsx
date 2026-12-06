@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { z } from 'zod';
 
 import PixelModal from './PixelModal';
@@ -12,21 +12,19 @@ import PixelIconButton from './PixelIconButton';
 import {
   PLANT_SPRITES,
   PLANT_SPRITE_NAMES,
+  type PlantSprite,
 } from '../constants/PlantSprites';
-
-type Plant = {
-  id: number;
-  name: string;
-};
+import type { Plant } from '../types/plant';
 
 type Props = {
   plant: Plant | null;
   onClose: () => void;
-  onSave: (id: number, name: string) => Promise<void>;
+  onSave: (id: number, name: string, sprite: PlantSprite) => Promise<void>;
 };
 
 const editPlantSchema = z.object({
-  name: z.string().trim().min(1, 'Bitte einen Namen eingeben').max(50, 'Name ist zu lang'),
+  name: z.string().trim().min(1, 'Enter name').max(50, 'Name too long'),
+  sprite: z.enum(PLANT_SPRITE_NAMES),
 });
 
 type EditPlantForm = z.infer<typeof editPlantSchema>;
@@ -37,33 +35,45 @@ export default function EditPlantModal({ plant, onClose, onSave }: Props) {
     control,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { isSubmitting },
   } = useForm<EditPlantForm>({
     resolver: zodResolver(editPlantSchema),
     defaultValues: {
       name: '',
+      sprite: 'cactus',
     },
   });
 
+  const selectedSprite = watch('sprite');
+
   useEffect(() => {
-    reset({ name: plant?.name ?? '' });
-  }, [plant?.id, plant?.name, reset]);
+    reset({
+      name: plant?.name ?? '',
+      sprite: plant?.sprite ?? 'cactus',
+    });
+  }, [plant?.id, plant?.name, plant?.sprite, reset]);
 
   async function onSubmit(values: EditPlantForm) {
     if (!plant) return;
-    await onSave(plant.id, values.name.trim());
+    console.log(values)
+    await onSave(plant.id, values.name.trim(), values.sprite);
   }
-
-  const [spriteIndex, setSpriteIndex] = useState(0);
 
   function changeSprite(direction: number) {
-    setSpriteIndex((current) =>
-      (current + direction + PLANT_SPRITE_NAMES.length) %
-      PLANT_SPRITE_NAMES.length
-    );
+    const currentIndex = PLANT_SPRITE_NAMES.indexOf(selectedSprite);
+
+    const nextIndex =
+      (currentIndex + direction + PLANT_SPRITE_NAMES.length) %
+      PLANT_SPRITE_NAMES.length;
+
+    setValue('sprite', PLANT_SPRITE_NAMES[nextIndex], {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   }
 
-  const selectedSprite = PLANT_SPRITE_NAMES[spriteIndex];
 
   return (
     <PixelModal visible={plant !== null} onClose={onClose}>
@@ -110,7 +120,7 @@ export default function EditPlantModal({ plant, onClose, onSave }: Props) {
       />
       <View className="flex-row gap-2">
         <View className="flex-1">
-          <PixelButton title="SAVE" onPress={handleSubmit(onSubmit)} />
+          <PixelButton title="SAVE" onPress={handleSubmit(onSubmit)}/>
         </View>
 
         <View className="flex-1">

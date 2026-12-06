@@ -9,18 +9,8 @@ import { router } from 'expo-router';
 import PixelButton from 'components/PixelButton';
 import PixelModal from 'components/PixelModal';
 import EditPlantModal from 'components/EditPlantModal';
-
-type Plant = {
-  id: number;
-  name: string;
-  device_id: number | null;
-  latest_reading: {
-    light_lux: number;
-    temperature: number;
-    humidity: number;
-    created_at: string;
-  } | null;
-};
+import { PlantSprite } from 'constants/PlantSprites';
+import type { Plant } from '../types/plant';
 
 export default function Home() {
   const { getPlants, createPlant, deletePlant, updatePlant } = usePlantsApi();
@@ -62,9 +52,9 @@ export default function Home() {
     }
   }
 
-  async function handleSavePlant(id: number, name: string) {
+  async function handleSavePlant(id: number, name: string, sprite: PlantSprite) {
     try {
-      await updatePlant(id, name);
+      await updatePlant(id, name, sprite);
       await loadPlants();
       setPlantToEdit(null);
     } catch (error) {
@@ -94,14 +84,6 @@ export default function Home() {
           />
         ))}
       </View>
-
-      <PixelModal visible={plantToDelete !== null} onClose={() => setPlantToDelete(null)}>
-        <Text className="font-pixelTitle text-2xl">Bist du sicher, dass du</Text>
-        <Text className="font-pixelTitle text-5xl">{plantToDelete?.name}</Text>
-        <Text className="font-pixelTitle text-2xl">löschen möchtest?</Text>
-        <PixelButton title="CANCEL" onPress={() => setPlantToDelete(null)} />
-        <PixelButton title="DELETE" className="bg-rose" onPress={handleConfirmDelete} />
-      </PixelModal>
 
       <PixelModal visible={plantToDelete !== null} onClose={() => setPlantToDelete(null)}>
         <Text className="font-pixelTitle text-2xl">Bist du sicher, dass du</Text>
